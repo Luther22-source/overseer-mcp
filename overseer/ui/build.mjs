@@ -10,6 +10,18 @@ const outHtmlPath = path.join(distDir, "app.html");
 
 const MAX_BUNDLE_BYTES = 500 * 1024;
 
+// @modelcontextprotocol/sdk imports `zod/v4` as a namespace, which pulls in
+// every Zod v4 locale (~265 KB). Keep only the English locale in the bundle.
+const zodEnLocaleOnlyPlugin = {
+  name: "zod-en-locale-only",
+  setup(build) {
+    build.onLoad({ filter: /zod[\\/]v4[\\/]locales[\\/]index\.js$/ }, () => ({
+      contents: 'export { default as en } from "./en.js";\n',
+      loader: "js",
+    }));
+  },
+};
+
 const [jsResult, cssResult] = await Promise.all([
   esbuild.build({
     entryPoints: [path.join(srcDir, "app.ts")],
@@ -20,6 +32,7 @@ const [jsResult, cssResult] = await Promise.all([
     target: ["es2022"],
     write: false,
     legalComments: "none",
+    plugins: [zodEnLocaleOnlyPlugin],
   }),
   esbuild.build({
     entryPoints: [path.join(srcDir, "styles.css")],

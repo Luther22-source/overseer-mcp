@@ -5,7 +5,7 @@ import {
   type McpUiHostContext,
   type McpUiHostContextChangedNotification,
 } from "@modelcontextprotocol/ext-apps";
-import { z } from "zod";
+import { boolean, object } from "zod";
 import {
   buildConfigUpdatePayload,
   configToDraft,
@@ -37,7 +37,7 @@ const POLL_INTERVAL_MS = 2500;
 const IDLE_POLL_INTERVAL_MS = 12000;
 const MAX_CUSTOM_INSTRUCTIONS_CHARS = 20000;
 const SVG_NS = "http://www.w3.org/2000/svg";
-const AuxPaneResultSchema = z.object({ isError: z.boolean().optional() }).passthrough();
+const AuxPaneResultSchema = object({ isError: boolean().optional() }).passthrough();
 
 type IconName =
   | "layers"
