@@ -750,17 +750,21 @@ async def test_server_new_boss_and_app_tools_and_annotations(
         mcp, _ = create_server(state=state)
         tools = await mcp.list_tools()
         by_name = {t.name: t for t in tools}
-        for boss_tool in (
-            "start_run",
-            "get_report",
-            "cancel_run",
-            "rollback",
-            "get_config",
-            "update_config",
-            "list_models",
-            "open_overseer_monitor",
-        ):
-            assert by_name[boss_tool].annotations is not None
+        assert len(tools) == 18
+        for tool in tools:
+            ann = tool.annotations
+            assert ann is not None, f"{tool.name} missing ToolAnnotations"
+            ann_json = ann.model_dump(by_alias=True)
+            for hint in ("readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"):
+                assert isinstance(ann_json.get(hint), bool), f"{tool.name} missing boolean {hint}"
+        assert by_name["start_run"].annotations.idempotent_hint is False
+        assert by_name["start_run"].annotations.open_world_hint is True
+        assert by_name["rollback"].annotations.destructive_hint is True
+        assert by_name["app_rollback_run"].annotations.destructive_hint is True
+        assert by_name["update_config"].annotations.open_world_hint is True
+        assert by_name["app_update_config"].annotations.open_world_hint is True
+        assert by_name["app_get_config"].annotations.read_only_hint is True
+        assert by_name["app_get_config"].annotations.open_world_hint is False
 
         boss_models = _extract_tool_payload(await mcp.call_tool("list_models", {"free_only": True}))
         assert boss_models["count"] == 1

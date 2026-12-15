@@ -130,7 +130,7 @@ flowchart TB
 | `update_config` | Serialized under in-process `OverseerServerState.config_lock` and cross-process `data_dir_file_lock("config")` (token-owned + PID-liveness checked), validates changed/added model slugs against OpenRouter `/models` (`tools` capability + `:free` suffix on `free` tier; supports missing-key MCP elicitation fallback), loads existing `<data_dir>/config.json` strictly (`strict=True`), merges partial `tiers` / `max_concurrent_workers` / `provider_routing` updates atomically (capping `provider_models` at `100` entries), and returns the effective config snapshot. |
 | `list_models` | Queries OpenRouter `/models` across configured tier keys (`free_only`, `tools_only`, `search`, `limit`; supports missing-key MCP elicitation fallback) and returns compact sorted `ModelSummary` entries. |
 
-* All Boss tools carry MCP `ToolAnnotations` (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`).
+* All 18 Boss and App tools carry explicit boolean MCP `ToolAnnotations` (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`).
 * `MCPServer.instructions` tells clients to `"wait for the user to ask for results before calling get_report"`, and the `start_run` docstring explicitly instructs: **`Do NOT call get_report in a polling loop`**.
 
 #### `open_overseer_monitor`

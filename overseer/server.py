@@ -536,6 +536,7 @@ def create_server(state: OverseerServerState | None = None) -> tuple[FastMCP, Ov
         annotations=ToolAnnotations(
             readOnlyHint=False,
             destructiveHint=False,
+            idempotentHint=False,
             openWorldHint=True,
         )
     )
@@ -592,6 +593,7 @@ def create_server(state: OverseerServerState | None = None) -> tuple[FastMCP, Ov
         annotations=ToolAnnotations(
             readOnlyHint=True,
             destructiveHint=False,
+            idempotentHint=True,
             openWorldHint=False,
         )
     )
@@ -711,6 +713,7 @@ def create_server(state: OverseerServerState | None = None) -> tuple[FastMCP, Ov
         annotations=ToolAnnotations(
             readOnlyHint=True,
             destructiveHint=False,
+            idempotentHint=True,
             openWorldHint=True,
         )
     )
@@ -736,7 +739,7 @@ def create_server(state: OverseerServerState | None = None) -> tuple[FastMCP, Ov
             readOnlyHint=False,
             destructiveHint=False,
             idempotentHint=True,
-            openWorldHint=False,
+            openWorldHint=True,
         )
     )
     async def update_config(
@@ -771,6 +774,7 @@ def create_server(state: OverseerServerState | None = None) -> tuple[FastMCP, Ov
         annotations=ToolAnnotations(
             readOnlyHint=True,
             destructiveHint=False,
+            idempotentHint=True,
             openWorldHint=True,
         )
     )
@@ -829,6 +833,7 @@ def create_server(state: OverseerServerState | None = None) -> tuple[FastMCP, Ov
         annotations=ToolAnnotations(
             readOnlyHint=True,
             destructiveHint=False,
+            idempotentHint=True,
             openWorldHint=False,
         ),
         meta={
@@ -923,7 +928,15 @@ def create_server(state: OverseerServerState | None = None) -> tuple[FastMCP, Ov
             except (ValueError, OSError) as exc:
                 raise ToolError(redact_secrets(str(exc))) from exc
 
-    @mcp.tool(meta={"ui": {"visibility": ["app"]}})
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=True,
+            destructiveHint=False,
+            idempotentHint=True,
+            openWorldHint=False,
+        ),
+        meta={"ui": {"visibility": ["app"]}},
+    )
     async def app_list_runs(
         project_root: str | None = None,
         limit: int = 20,
@@ -944,7 +957,15 @@ def create_server(state: OverseerServerState | None = None) -> tuple[FastMCP, Ov
             except (ValueError, OSError) as exc:
                 raise ToolError(redact_secrets(str(exc))) from exc
 
-    @mcp.tool(meta={"ui": {"visibility": ["app"]}})
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=True,
+            destructiveHint=False,
+            idempotentHint=True,
+            openWorldHint=False,
+        ),
+        meta={"ui": {"visibility": ["app"]}},
+    )
     async def app_get_run_snapshot(project_root: str, run_id: str = "latest") -> dict[str, Any]:
         """App-only tool returning rich worker status and touched file URIs for a run."""
         with _redirect_stdout_to_stderr():
@@ -958,7 +979,15 @@ def create_server(state: OverseerServerState | None = None) -> tuple[FastMCP, Ov
             except (ValueError, OSError) as exc:
                 raise ToolError(redact_secrets(str(exc))) from exc
 
-    @mcp.tool(meta={"ui": {"visibility": ["app"]}})
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=False,
+            destructiveHint=False,
+            idempotentHint=True,
+            openWorldHint=False,
+        ),
+        meta={"ui": {"visibility": ["app"]}},
+    )
     async def app_cancel_run(project_root: str, run_id: str = "latest") -> dict[str, Any]:
         """App-only tool cancelling an active run cleanly without reverting edits."""
         with _redirect_stdout_to_stderr():
@@ -973,7 +1002,15 @@ def create_server(state: OverseerServerState | None = None) -> tuple[FastMCP, Ov
             except (ValueError, OSError) as exc:
                 raise ToolError(redact_secrets(str(exc))) from exc
 
-    @mcp.tool(meta={"ui": {"visibility": ["app"]}})
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=True,
+            destructiveHint=False,
+            idempotentHint=True,
+            openWorldHint=False,
+        ),
+        meta={"ui": {"visibility": ["app"]}},
+    )
     async def app_get_custom_instructions() -> dict[str, Any]:
         """App-only tool returning saved custom instructions injected into worker prompts."""
         with _redirect_stdout_to_stderr():
@@ -982,7 +1019,15 @@ def create_server(state: OverseerServerState | None = None) -> tuple[FastMCP, Ov
             except OSError as exc:
                 raise ToolError(redact_secrets(str(exc))) from exc
 
-    @mcp.tool(meta={"ui": {"visibility": ["app"]}})
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=False,
+            destructiveHint=False,
+            idempotentHint=True,
+            openWorldHint=False,
+        ),
+        meta={"ui": {"visibility": ["app"]}},
+    )
     async def app_set_custom_instructions(instructions: str = "") -> dict[str, Any]:
         """App-only tool saving or clearing custom instructions injected into worker prompts."""
         with _redirect_stdout_to_stderr():
@@ -992,7 +1037,15 @@ def create_server(state: OverseerServerState | None = None) -> tuple[FastMCP, Ov
             except (ValueError, OSError) as exc:
                 raise ToolError(redact_secrets(str(exc))) from exc
 
-    @mcp.tool(meta={"ui": {"visibility": ["app"]}})
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=True,
+            destructiveHint=False,
+            idempotentHint=True,
+            openWorldHint=False,
+        ),
+        meta={"ui": {"visibility": ["app"]}},
+    )
     async def app_get_config() -> dict[str, Any]:
         """App-only tool returning effective Overseer tier models, limits, provider routing, and key status."""
         with _redirect_stdout_to_stderr():
@@ -1001,7 +1054,15 @@ def create_server(state: OverseerServerState | None = None) -> tuple[FastMCP, Ov
             except (ValueError, OSError) as exc:
                 raise ToolError(redact_secrets(str(exc))) from exc
 
-    @mcp.tool(meta={"ui": {"visibility": ["app"]}})
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=False,
+            destructiveHint=False,
+            idempotentHint=True,
+            openWorldHint=True,
+        ),
+        meta={"ui": {"visibility": ["app"]}},
+    )
     async def app_update_config(
         tiers: dict[str, Any] | None = None,
         provider_routing: dict[str, Any] | None = None,
@@ -1019,7 +1080,15 @@ def create_server(state: OverseerServerState | None = None) -> tuple[FastMCP, Ov
             except (ValueError, OSError, httpx.HTTPError) as exc:
                 raise ToolError(redact_secrets(str(exc))) from exc
 
-    @mcp.tool(meta={"ui": {"visibility": ["app"]}})
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=True,
+            destructiveHint=False,
+            idempotentHint=True,
+            openWorldHint=True,
+        ),
+        meta={"ui": {"visibility": ["app"]}},
+    )
     async def app_list_models(
         free_only: bool = False,
         tools_only: bool = True,
@@ -1039,7 +1108,15 @@ def create_server(state: OverseerServerState | None = None) -> tuple[FastMCP, Ov
             except (ValueError, OSError, httpx.HTTPError) as exc:
                 raise ToolError(redact_secrets(str(exc))) from exc
 
-    @mcp.tool(meta={"ui": {"visibility": ["app"]}})
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=False,
+            destructiveHint=True,
+            idempotentHint=True,
+            openWorldHint=False,
+        ),
+        meta={"ui": {"visibility": ["app"]}},
+    )
     async def app_rollback_run(
         project_root: str,
         run_id: str = "latest",
@@ -1060,7 +1137,15 @@ def create_server(state: OverseerServerState | None = None) -> tuple[FastMCP, Ov
             except (ValueError, OSError) as exc:
                 raise ToolError(redact_secrets(str(exc))) from exc
 
-    @mcp.tool(meta={"ui": {"visibility": ["app"]}})
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            readOnlyHint=True,
+            destructiveHint=False,
+            idempotentHint=True,
+            openWorldHint=False,
+        ),
+        meta={"ui": {"visibility": ["app"]}},
+    )
     async def app_get_worker_patch(
         project_root: str,
         run_id: str,
